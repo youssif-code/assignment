@@ -1,0 +1,254 @@
+class Shipment:
+
+    def __init__(self, trackingCode, description, weight, deliveryFee, destination, deliveryAddress):
+        self.TrackingCode = trackingCode
+        self.Description = description
+        self.Weight = weight
+        self.DeliveryFee = deliveryFee
+        self.Destination = destination
+        self.DeliveryAddress = deliveryAddress
+
+    @property
+    def TrackingCode(self):
+        return self._trackingCode
+
+    @TrackingCode.setter
+    def TrackingCode(self, value):
+        if value is None or value.strip() == "":
+            raise ValueError("Tracking code cannot be empty.")
+        self._trackingCode = value
+
+    @property
+    def Description(self):
+        return self._description
+
+    @Description.setter
+    def Description(self, value):
+        if value is None or value.strip() == "":
+            raise ValueError("Description cannot be empty.")
+        self._description = value
+
+    @property
+    def Weight(self):
+        return self._weight
+
+    @Weight.setter
+    def Weight(self, value):
+        if value <= 0:
+            raise ValueError("Weight must be greater than 0.")
+        self._weight = value
+
+    @property
+    def DeliveryFee(self):
+        return self._deliveryFee
+
+    @DeliveryFee.setter
+    def DeliveryFee(self, value):
+        if value <= 0:
+            raise ValueError("Delivery fee must be greater than 0.")
+        self._deliveryFee = value
+
+    @property
+    def Destination(self):
+        return self._destination
+
+    @Destination.setter
+    def Destination(self, value):
+        if value is None or value.strip() == "":
+            raise ValueError("Destination cannot be empty.")
+        self._destination = value
+
+    @property
+    def EstimatedCost(self):
+        return self.DeliveryFee + self.Weight * 5
+
+    def UpdateDeliveryFee(self, newFee):
+        self.DeliveryFee = newFee
+
+    def PrintShipment(self):
+        print("Tracking Code :", self.TrackingCode)
+        print("Description   :", self.Description)
+        print(f"Weight        : {self.Weight:g} KG")
+        print(f"Delivery Fee  : {self.DeliveryFee:g} EGP")
+
+
+class StandardShipment(Shipment):
+
+    def PrintShipment(self):
+        print("Standard Shipment\n")
+        super().PrintShipment()
+        print(f"Estimated Cost: {self.EstimatedCost:g} EGP")
+
+
+class ExpressShipment(Shipment):
+
+    def __init__(self, trackingCode, description, weight, deliveryFee, destination, deliveryAddress, extraFee):
+        super().__init__(trackingCode, description, weight, deliveryFee, destination, deliveryAddress)
+        self.ExtraFee = extraFee
+
+    @property
+    def ExtraFee(self):
+        return self._extraFee
+
+    @ExtraFee.setter
+    def ExtraFee(self, value):
+        if value < 0:
+            raise ValueError("Extra fee cannot be negative.")
+        self._extraFee = value
+
+    @property
+    def EstimatedCost(self):
+        return self.DeliveryFee + self.Weight * 5 + self.ExtraFee
+
+    def PrintShipment(self):
+        print("Express Shipment\n")
+        super().PrintShipment()
+        print(f"Extra Fee     : {self.ExtraFee:g} EGP")
+        print(f"Estimated Cost: {self.EstimatedCost:g} EGP")
+
+
+class InternationalShipment(Shipment):
+
+    def __init__(self, trackingCode, description, weight, deliveryFee, destination, deliveryAddress, destinationCountry, customsFee):
+        super().__init__(trackingCode, description, weight, deliveryFee, destination, deliveryAddress)
+        self.DestinationCountry = destinationCountry
+        self.CustomsFee = customsFee
+
+    @property
+    def DestinationCountry(self):
+        return self._destinationCountry
+
+    @DestinationCountry.setter
+    def DestinationCountry(self, value):
+        if value is None or value.strip() == "":
+            raise ValueError("Destination country cannot be empty.")
+        self._destinationCountry = value
+
+    @property
+    def CustomsFee(self):
+        return self._customsFee
+
+    @CustomsFee.setter
+    def CustomsFee(self, value):
+        if value < 0:
+            raise ValueError("Customs fee cannot be negative.")
+        self._customsFee = value
+
+    @property
+    def EstimatedCost(self):
+        return self.DeliveryFee + self.Weight * 5 + self.CustomsFee
+
+    def PrintShipment(self):
+        print("International Shipment\n")
+        print("Tracking Code       :", self.TrackingCode)
+        print("Description         :", self.Description)
+        print(f"Weight              : {self.Weight:g} KG")
+        print(f"Delivery Fee        : {self.DeliveryFee:g} EGP")
+        print("Destination Country :", self.DestinationCountry)
+        print(f"Customs Fee         : {self.CustomsFee:g} EGP")
+        print(f"Estimated Cost      : {self.EstimatedCost:g} EGP")
+
+
+class DeliveryCenter:
+
+    def __init__(self, centerName):
+        self.CenterName = centerName
+        self.__shipments = [None] * 20
+        self.__count = 0
+
+    def __getitem__(self, key):
+        if isinstance(key, int):
+            if 0 <= key < self.__count:
+                return self.__shipments[key]
+            return None
+        for i in range(self.__count):
+            if self.__shipments[i].TrackingCode == key:
+                return self.__shipments[i]
+        return None
+
+    def AddShipment(self, shipment):
+        if self.__count >= 20:
+            print("Delivery center is full.")
+            return False
+        self.__shipments[self.__count] = shipment
+        self.__count += 1
+        print("Shipment Added Successfully.")
+        return True
+
+    def RemoveShipment(self, trackingCode):
+        for i in range(self.__count):
+            if self.__shipments[i].TrackingCode == trackingCode:
+                for j in range(i, self.__count - 1):
+                    self.__shipments[j] = self.__shipments[j + 1]
+                self.__shipments[self.__count - 1] = None
+                self.__count -= 1
+                return True
+        return False
+
+    def PrintAllShipments(self):
+        print("\n==========================================")
+        print("Delivery Center :", self.CenterName)
+        print("==========================================")
+        for i in range(self.__count):
+            self.__shipments[i].PrintShipment()
+            print("\n------------------------------------------\n")
+
+
+def main():
+    center = DeliveryCenter(input("Enter Delivery Center Name:\n"))
+
+    print("\nStandard Shipment")
+    code = input("Tracking Code: ")
+    desc = input("Description: ")
+    weight = float(input("Weight: "))
+    fee = float(input("Delivery Fee: "))
+    dest = input("Destination: ")
+    address = input("Delivery Address: ")
+    standard = StandardShipment(code, desc, weight, fee, dest, address)
+
+    print("\nExpress Shipment")
+    code = input("Tracking Code: ")
+    desc = input("Description: ")
+    weight = float(input("Weight: "))
+    fee = float(input("Delivery Fee: "))
+    dest = input("Destination: ")
+    address = input("Delivery Address: ")
+    extra = float(input("Extra Fee: "))
+    express = ExpressShipment(code, desc, weight, fee, dest, address, extra)
+
+    print("\nInternational Shipment")
+    code = input("Tracking Code: ")
+    desc = input("Description: ")
+    weight = float(input("Weight: "))
+    fee = float(input("Delivery Fee: "))
+    dest = input("Destination: ")
+    address = input("Delivery Address: ")
+    country = input("Destination Country: ")
+    customs = float(input("Customs Fee: "))
+    international = InternationalShipment(code, desc, weight, fee, dest, address, country, customs)
+
+    print()
+    center.AddShipment(standard)
+    center.AddShipment(express)
+    center.AddShipment(international)
+
+    center.PrintAllShipments()
+
+    searchCode = input("Enter Tracking Code to search: ")
+    found = center[searchCode]
+    if found is not None:
+        print()
+        found.PrintShipment()
+    else:
+        print("Shipment not found.")
+
+    removeCode = input("\nEnter Tracking Code to remove: ")
+    if center.RemoveShipment(removeCode):
+        print("Shipment removed successfully.")
+    else:
+        print("Shipment not found.")
+
+    center.PrintAllShipments()
+
+
+main()
